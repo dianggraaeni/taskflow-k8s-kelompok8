@@ -1,0 +1,46 @@
+pipeline {
+    agent {
+        label 'windows'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Verify Environment') {
+            steps {
+                bat 'kubectl get nodes'
+                bat 'minikube status'
+            }
+        }
+
+        stage('Deploy Kubernetes') {
+            steps {
+                bat 'bash deploy.sh'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                bat 'kubectl get pods -n taskflow-prod'
+                bat 'kubectl get pods -n taskflow-dev'
+                bat 'kubectl get svc -n taskflow-prod'
+                bat 'kubectl get svc -n taskflow-dev'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Deployment berhasil'
+        }
+
+        failure {
+            echo 'Deployment gagal'
+        }
+    }
+}
