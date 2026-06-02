@@ -13,6 +13,8 @@ pipeline {
 
         stage('Verify Environment') {
             steps {
+                bat 'kubectl config current-context'
+                bat 'kubectl cluster-info'
                 bat 'kubectl get nodes'
                 bat 'minikube status'
             }
