@@ -38,21 +38,23 @@ echo ""
 echo -e "${BLUE}[0/5] Memvalidasi tools yang diperlukan...${NC}"
 
 # Cek minikube terinstall
-if ! command -v minikube &>/dev/null; then
-    echo -e "${RED}✗ minikube tidak ditemukan!${NC}"
-    echo "  Install minikube di: https://minikube.sigs.k8s.io/docs/start/"
-    exit 1
-fi
+# if ! command -v minikube &>/dev/null; then
+#    echo -e "${RED}✗ minikube tidak ditemukan!${NC}"
+#    echo "  Install minikube di: https://minikube.sigs.k8s.io/docs/start/"
+#    exit 1
+# fi
 
 # Cek kubectl terinstall
-if ! command -v kubectl &>/dev/null; then
-    echo -e "${RED}✗ kubectl tidak ditemukan!${NC}"
-    echo "  Install kubectl di: https://kubernetes.io/docs/tasks/tools/"
-    exit 1
-fi
+# if ! command -v kubectl &>/dev/null; then
+#    echo -e "${RED}✗ kubectl tidak ditemukan!${NC}"
+#    echo "  Install kubectl di: https://kubernetes.io/docs/tasks/tools/"
+#    exit 1
+# fi
 
-echo -e "${GREEN}✓ minikube terinstall: $(minikube version --short 2>/dev/null || echo 'OK')${NC}"
-echo -e "${GREEN}✓ kubectl terinstall: $(kubectl version --client --short 2>/dev/null | head -1 || echo 'OK')${NC}"
+# echo -e "${GREEN}✓ minikube terinstall: $(minikube version --short 2>/dev/null || echo 'OK')${NC}"
+# echo -e "${GREEN}✓ kubectl terinstall: $(kubectl version --client --short 2>/dev/null | head -1 || echo 'OK')${NC}"
+
+echo -e "${GREEN}✓ Validasi tools dilewati (sudah diverifikasi oleh Jenkins).${NC}"
 
 # =============================================================================
 # LANGKAH 1: Validasi Status Minikube
