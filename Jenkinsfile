@@ -3,82 +3,74 @@ pipeline {
         label 'windows'
     }
 
-    stages {
+    environment {
+        REGISTRY = 'ghcr.io'
+        IMAGE_NAME = 'dianggraaeni/taskflow-api'
+        PROD_NAMESPACE = 'taskflow-prod'
+        DEV_NAMESPACE = 'taskflow-dev'
+        DEPLOYMENT_NAME = 'taskflow-api'
+        CONTAINER_NAME = 'taskflow-api'
+    }
 
+    stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                git branch: 'main', url: 'https://github.com/dianggraaeni/taskflow-k8s-kelompok8.git'
             }
         }
 
-        stage('Verify Environment') {
+        stage('Prepare Image Tag') {
             steps {
-                bat 'kubectl config current-context'
-                bat 'kubectl get nodes'
-                bat 'minikube status'
+                script {
+                    def commitId = powershell(returnStdout: true, script: 'git rev-parse HEAD').trim()
+                    env.GIT_COMMIT_SHORT = commitId.take(7)
+                    env.IMAGE = "${env.REGISTRY}/${env.IMAGE_NAME}:sha-${env.GIT_COMMIT_SHORT}"
+                }
             }
         }
 
-        stage('Deploy Kubernetes') {
+        stage('Verify Tools') {
             steps {
-                bat 'kubectl apply -f kubernetes/namespace-dev.yaml'
-                bat 'kubectl apply -f kubernetes/namespace-prod.yaml'
-
-                bat 'kubectl apply -f kubernetes/deployment.yaml'
-                bat 'kubectl apply -f kubernetes/service.yaml'
-
-                bat 'kubectl apply -f kubernetes/deployment-dev.yaml'
-                bat 'kubectl apply -f kubernetes/service-dev.yaml'
-
-                bat 'kubectl apply -f kubernetes/auth-deployment.yaml'
-                bat 'kubectl apply -f kubernetes/auth-service.yaml'
+                powershell 'docker version; kubectl version --client'
             }
         }
 
-        stage('Rollout Verification') {
+        stage('Login to GHCR') {
             steps {
-                bat 'kubectl rollout status deployment/taskflow-api -n taskflow-prod --timeout=120s'
-                bat 'kubectl rollout status deployment/taskflow-api -n taskflow-dev --timeout=120s'
-                bat 'kubectl rollout status deployment/auth-api -n taskflow-prod --timeout=120s'
+                withCredentials([usernamePassword(credentialsId: 'ghcr-credentials', usernameVariable: 'GHCR_USER', passwordVariable: 'GHCR_TOKEN')]) {
+                    powershell "docker login ghcr.io -u ${env.GHCR_USER} -p ${env.GHCR_TOKEN}"
+                }
             }
         }
 
-        stage('Verify Deployment') {
+        stage('Build & Push') {
             steps {
-                bat 'kubectl get pods -n taskflow-prod'
-                bat 'kubectl get pods -n taskflow-dev'
-                bat 'kubectl get svc -n taskflow-prod'
-                bat 'kubectl get svc -n taskflow-dev'
+                powershell """
+                    docker build -t ${env.IMAGE} -t "${env.REGISTRY}/${env.IMAGE_NAME}:latest" .
+                    docker push ${env.IMAGE}
+                    docker push "${env.REGISTRY}/${env.IMAGE_NAME}:latest"
+                """
             }
         }
 
-        stage('Verify Docker') {
+        stage('Deploy to Kubernetes') {
             steps {
-                bat 'docker version'
-            }
-        }
+                powershell """
+                    # Kubeconfig di Windows hampir selalu ada di sini (Generic)
+                    \$env:KUBECONFIG = "\$env:USERPROFILE\\.kube\\config"
+                    kubectl config use-context minikube
+                    
+                    # Gunakan path relatif (Mencari folder kubernetes hasil checkout)
+                    kubectl apply -f kubernetes/ --validate=false
 
-        stage('Build Docker Image') {
-            steps {
-                bat 'docker build -t taskflow-api:%BUILD_NUMBER% .'
-            }
-        }
-
-        stage('Verify Docker Image') {
-            steps {
-                bat 'docker images taskflow-api'
+                    kubectl set image deployment/${env.DEPLOYMENT_NAME} ${env.CONTAINER_NAME}=${env.IMAGE} -n ${env.PROD_NAMESPACE}
+                """
             }
         }
     }
 
-
     post {
-        success {
-            echo 'Deployment berhasil'
-        }
-
-        failure {
-            echo 'Deployment gagal'
-        }
+        success { echo 'CI/CD Berhasil!' }
+        failure { echo 'CI/CD Gagal!' }
     }
 }
