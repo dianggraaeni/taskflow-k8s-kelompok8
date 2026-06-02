@@ -97,6 +97,26 @@ kubectl apply -f kubernetes/service.yaml
 
 echo -e "${GREEN}✓ Deployment dan Service berhasil di-apply.${NC}"
 
+# -----------------------------------------------------------------------------
+# Deploy Environment Development (Task 6 - Namespace Isolation)
+# -----------------------------------------------------------------------------
+echo -e "${BLUE}  Men-deploy environment development...${NC}"
+
+kubectl apply -f kubernetes/deployment-dev.yaml
+kubectl apply -f kubernetes/service-dev.yaml
+
+echo -e "${GREEN}✓ Environment development berhasil di-deploy.${NC}"
+
+# -----------------------------------------------------------------------------
+# Deploy Service Kedua (Bonus Task - Internal DNS Communication)
+# -----------------------------------------------------------------------------
+echo -e "${BLUE}  Men-deploy Auth API service...${NC}"
+
+kubectl apply -f kubernetes/auth-deployment.yaml
+kubectl apply -f kubernetes/auth-service.yaml
+
+echo -e "${GREEN}✓ Auth API berhasil di-deploy.${NC}"
+
 # =============================================================================
 # LANGKAH 4: Tunggu Rollout Selesai
 # =============================================================================
@@ -107,7 +127,17 @@ kubectl rollout status deployment/taskflow-api \
     -n taskflow-prod \
     --timeout=120s
 
-echo -e "${GREEN}✓ Deployment berhasil! Semua Pod sudah Running.${NC}"
+# Tunggu rollout environment development
+kubectl rollout status deployment/taskflow-api \
+    -n taskflow-dev \
+    --timeout=120s
+
+# Tunggu rollout Auth API
+kubectl rollout status deployment/auth-api \
+    -n taskflow-prod \
+    --timeout=120s
+
+echo -e "${GREEN}✓ Semua Deployment berhasil! Pod sudah Running.${NC}"
 
 # =============================================================================
 # LANGKAH 5: Verifikasi & Tampilkan Info Akses
@@ -120,8 +150,16 @@ echo -e "${CYAN}--- Pod di taskflow-prod ---${NC}"
 kubectl get pods -n taskflow-prod
 
 echo ""
+echo -e "${CYAN}--- Pod di taskflow-dev ---${NC}"
+kubectl get pods -n taskflow-dev
+
+echo ""
 echo -e "${CYAN}--- Service di taskflow-prod ---${NC}"
-kubectl get service taskflow-api -n taskflow-prod
+kubectl get services -n taskflow-prod
+
+echo ""
+echo -e "${CYAN}--- Service di taskflow-dev ---${NC}"
+kubectl get services -n taskflow-dev
 
 echo ""
 
@@ -136,8 +174,25 @@ echo -e "${GREEN}║  Akses aplikasi di: ${ACCESS_URL}${NC}"
 echo -e "${GREEN}║${NC}"
 echo -e "${GREEN}║  Atau jalankan:                                  ║${NC}"
 echo -e "${GREEN}║    minikube service taskflow-api -n taskflow-prod║${NC}"
+echo -e "${GREEN}║${NC}"
+echo -e "${GREEN}║  Development Environment:                        ║${NC}"
+echo -e "${GREEN}║    taskflow-dev (NodePort 30081)                 ║${NC}"
+echo -e "${GREEN}║${NC}"
+echo -e "${GREEN}║  Internal DNS Service:                           ║${NC}"
+echo -e "${GREEN}║    auth-api (ClusterIP)                          ║${NC}"
 echo -e "${GREEN}╚══════════════════════════════════════════════════╝${NC}"
 echo ""
+
+echo ""
+echo -e "${BLUE}Memverifikasi Auth API Service...${NC}"
+
+AUTH_SERVICE=$(kubectl get svc auth-api -n taskflow-prod --no-headers 2>/dev/null | wc -l)
+
+if [ "$AUTH_SERVICE" -gt 0 ]; then
+    echo -e "${GREEN}✓ Auth API Service terdeteksi.${NC}"
+else
+    echo -e "${YELLOW}⚠ Auth API Service belum ditemukan.${NC}"
+fi
 
 # Uji koneksi cepat
 echo -e "${BLUE}Menguji koneksi ke aplikasi...${NC}"

@@ -1,0 +1,19 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Repository berhasil diambil dari GitHub'
+            }
+        }
+
+        stage('Show Files') {
+            steps {
+                sh 'pwd'
+                sh 'ls -la'
+            }
+        }
+    }
+}
