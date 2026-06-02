@@ -59,19 +59,19 @@ echo -e "${GREEN}✓ Validasi tools dilewati (sudah diverifikasi oleh Jenkins).$
 # =============================================================================
 # LANGKAH 1: Validasi Status Minikube
 # =============================================================================
-echo ""
-echo -e "${BLUE}[1/5] Memeriksa status Minikube cluster...${NC}"
+# echo ""
+# echo -e "${BLUE}[1/5] Memeriksa status Minikube cluster...${NC}"
+#
+# MINIKUBE_STATUS=$(minikube status --format='{{.Host}}' 2>/dev/null || echo "Stopped")
 
-MINIKUBE_STATUS=$(minikube status --format='{{.Host}}' 2>/dev/null || echo "Stopped")
-
-if [ "$MINIKUBE_STATUS" = "Running" ]; then
-    echo -e "${GREEN}✓ Minikube sudah berjalan.${NC}"
-else
-    echo -e "${YELLOW}⚠ Minikube belum berjalan (status: ${MINIKUBE_STATUS}).${NC}"
-    echo -e "${YELLOW}  Mencoba menjalankan minikube...${NC}"
-    minikube start --cpus=2 --memory=4096
-    echo -e "${GREEN}✓ Minikube berhasil dijalankan.${NC}"
-fi
+# if [ "$MINIKUBE_STATUS" = "Running" ]; then
+#    echo -e "${GREEN}✓ Minikube sudah berjalan.${NC}"
+# else
+#    echo -e "${YELLOW}⚠ Minikube belum berjalan (status: ${MINIKUBE_STATUS}).${NC}"
+#    echo -e "${YELLOW}  Mencoba menjalankan minikube...${NC}"
+#    minikube start --cpus=2 --memory=4096
+#    echo -e "${GREEN}✓ Minikube berhasil dijalankan.${NC}"
+# fi
 
 # Pastikan kubectl mengarah ke minikube
 kubectl config use-context minikube &>/dev/null || true
