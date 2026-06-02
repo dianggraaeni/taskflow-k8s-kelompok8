@@ -22,6 +22,10 @@ pipeline {
 
         stage('Deploy Kubernetes') {
             steps {
+                bat 'kubectl config current-context'
+                bat 'kubectl cluster-info'
+                bat 'kubectl get ns'
+                bat 'kubectl apply -f kubernetes/namespace-dev.yaml --validate=false'
                 bat '''
                 set PATH=%PATH%;C:\\Program Files\\Kubernetes\\Minikube
                 bash -c "sed -i 's/\\r$//' deploy.sh"
