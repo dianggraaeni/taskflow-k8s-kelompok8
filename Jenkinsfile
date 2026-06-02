@@ -53,6 +53,12 @@ pipeline {
         }
     }
 
+    stage('Verify Docker') {
+        steps {
+            bat 'docker version'
+        }
+    }
+
     post {
         success {
             echo 'Deployment berhasil'
