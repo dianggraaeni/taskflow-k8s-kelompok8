@@ -51,13 +51,14 @@ pipeline {
                 bat 'kubectl get svc -n taskflow-dev'
             }
         }
-    }
 
-    stage('Verify Docker') {
-        steps {
-            bat 'docker version'
+        stage('Verify Docker') {
+            steps {
+                bat 'docker version'
+            }
         }
     }
+
 
     post {
         success {
