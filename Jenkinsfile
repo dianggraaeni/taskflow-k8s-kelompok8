@@ -20,8 +20,11 @@ pipeline {
 
         stage('Deploy Kubernetes') {
             steps {
-                bat 'bash -c "sed -i \'s/\\r$//\' deploy.sh"'
-                bat 'bash deploy.sh'
+                bat '''
+                set PATH=%PATH%;C:\\Program Files\\Kubernetes\\Minikube
+                bash -c "sed -i 's/\\r$//' deploy.sh"
+                bash deploy.sh
+                '''
             }
         }
 
