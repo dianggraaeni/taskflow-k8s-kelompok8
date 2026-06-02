@@ -23,7 +23,7 @@ pipeline {
                 bat '''
                 set PATH=%PATH%;C:\\Program Files\\Kubernetes\\Minikube
                 bash -c "sed -i 's/\\r$//' deploy.sh"
-                bash deploy.sh
+                bash -x deploy.sh
                 '''
             }
         }
