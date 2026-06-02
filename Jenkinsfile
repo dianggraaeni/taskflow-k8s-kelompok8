@@ -20,6 +20,7 @@ pipeline {
 
         stage('Deploy Kubernetes') {
             steps {
+                bat 'bash -c "sed -i \'s/\\r$//\' deploy.sh"'
                 bat 'bash deploy.sh'
             }
         }
