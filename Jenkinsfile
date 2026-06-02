@@ -57,6 +57,18 @@ pipeline {
                 bat 'docker version'
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                bat 'docker build -t taskflow-api:%BUILD_NUMBER% .'
+            }
+        }
+
+        stage('Verify Docker Image') {
+            steps {
+                bat 'docker images taskflow-api'
+            }
+        }
     }
 
 
