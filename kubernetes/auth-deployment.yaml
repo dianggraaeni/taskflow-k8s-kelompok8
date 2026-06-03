@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: auth-api
+  namespace: taskflow-prod
+  labels:
+    app: auth-api
+    managed-by: kelompok8
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: auth-api
+
+  template:
+    metadata:
+      labels:
+        app: auth-api
+
+    spec:
+      containers:
+        - name: auth-api
+
+          image: hashicorp/http-echo:latest
+
+          args:
+            - "-text=Halo dari Auth API!"
+            - "-listen=:8080"
+
+          ports:
+            - containerPort: 8080
