@@ -204,7 +204,7 @@ GitHub Actions Pipeline
 | #1 Self-Healing | [docs/insiden-1-selfhealing.md](docs/insiden-1-selfhealing.md) | Pod restart otomatis < 15 detik |
 | #2 Rolling Update | [docs/insiden-2-rolling-update.md](docs/insiden-2-rolling-update.md) | Update tanpa HTTP error (semua 200 OK) |
 | #3 Rollback | [docs/insiden-3-rollback.md](docs/insiden-3-rollback.md) | Rollback < 60 detik vs 25 menit manual |
-| #6 Isolasi | [docs/insiden-6-isolation.md](docs/insiden-6-isolation.md) | Namespace dev & prod benar-benar terpisah |
+| #6 Isolasi | [docs/tugas-6-isolation.md](docs/tugas-6-isolation.md) | Namespace dev & prod benar-benar terpisah |
 
 ---
 
